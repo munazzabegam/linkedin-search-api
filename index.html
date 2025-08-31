@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkedIn Job Search</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0077b5 0%, #005885 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .search-section {
+            padding: 40px;
+            background: #f8f9fa;
+        }
+
+        .search-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 20px;
+            align-items: end;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .form-group input, .form-group select {
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #0077b5;
+            box-shadow: 0 0 0 3px rgba(0,119,181,0.1);
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, #0077b5 0%, #005885 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,119,181,0.3);
+        }
+
+        .search-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results-section {
+            padding: 40px;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e1e5e9;
+        }
+
+        .results-count {
+            font-size: 1.2rem;
+            color: #666;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #0077b5;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .job-card {
+            background: white;
+            border: 1px solid #e1e5e9;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .job-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .job-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .company-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid #e1e5e9;
+        }
+
+        .job-title-section {
+            flex: 1;
+        }
+
+        .job-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #0077b5;
+            margin-bottom: 10px;
+        }
+
+        .job-company {
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .job-location {
+            color: #666;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .job-description {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .job-meta {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .job-meta span {
+            background: #f8f9fa;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .job-actions {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .apply-btn {
+            background: #0077b5;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .apply-btn:hover {
+            background: #005885;
+            transform: translateY(-1px);
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .pagination button {
+            padding: 10px 15px;
+            border: 1px solid #e1e5e9;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .pagination button:hover {
+            background: #f8f9fa;
+        }
+
+        .pagination button.active {
+            background: #0077b5;
+            color: white;
+            border-color: #0077b5;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 768px) {
+            .search-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .header, .search-section, .results-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>LinkedIn Job Search</h1>
+            <p>Find your next career opportunity with our advanced job search</p>
+        </div>
+
+        <div class="search-section">
+            <form class="search-form" id="searchForm">
+                <div class="form-group">
+                    <label for="jobTitle">Job Title</label>
+                    <input type="text" id="jobTitle" placeholder="e.g., Software Engineer" value="">
+                </div>
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input type="text" id="location" placeholder="e.g., New York, NY" value="">
+                </div>
+                <button type="submit" class="search-btn" id="searchBtn">
+                    Search Jobs
+                </button>
+            </form>
+
+        </div>
+
+        <div class="results-section">
+            <div class="results-header">
+                <h2>Search Results</h2>
+                <div class="results-count" id="resultsCount"></div>
+            </div>
+            
+            <div id="resultsContainer">
+                <div class="no-results">
+                    <p>Enter a job title and location above to start your search</p>
+                </div>
+            </div>
+
+            <div class="pagination" id="pagination" style="display: none;">
+                <button id="prevBtn" onclick="previousPage()">Previous</button>
+                <span id="pageInfo"></span>
+                <button id="nextBtn" onclick="nextPage()">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration - LinkedIn Job Search API via RapidAPI
+        const API_CONFIG = {
+            baseUrl: 'https://linkedin-job-search-api.p.rapidapi.com',
+            endpoint: '/active-jb-7d',
+            apiKey: 'b38d0fc513msh845adf1aa460598p1ebedbjsna4e5a7300fac',
+            host: 'linkedin-job-search-api.p.rapidapi.com'
+        };
+
+
+
+        // State management
+        let currentPage = 0;
+        let totalResults = 0;
+        const resultsPerPage = 10;
+
+        // DOM elements
+        const searchForm = document.getElementById('searchForm');
+        const searchBtn = document.getElementById('searchBtn');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const resultsCount = document.getElementById('resultsCount');
+        const pagination = document.getElementById('pagination');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const pageInfo = document.getElementById('pageInfo');
+
+        // Event listeners
+        searchForm.addEventListener('submit', handleSearch);
+
+        async function handleSearch(e) {
+            e.preventDefault();
+            
+            const jobTitle = document.getElementById('jobTitle').value.trim();
+            const location = document.getElementById('location').value.trim();
+            
+            if (!jobTitle && !location) {
+                showError('Please enter a job title or location to search for jobs.');
+                return;
+            }
+            
+            console.log('Searching for jobs...');
+            if (jobTitle) console.log('Job title filter:', jobTitle);
+            if (location) console.log('Location filter:', location);
+
+            currentPage = 0;
+            await searchJobs(jobTitle, location);
+        }
+
+        async function searchJobs(jobTitle, location) {
+            try {
+                setLoading(true);
+                
+
+
+                // Real LinkedIn API call
+                const offset = currentPage * resultsPerPage;
+                
+                // Build URL with filters if provided
+                let url = `${API_CONFIG.baseUrl}${API_CONFIG.endpoint}?limit=${resultsPerPage}&offset=${offset}`;
+                
+                if (jobTitle) {
+                    url += `&title_filter=${encodeURIComponent(jobTitle)}`;
+                }
+                if (location) {
+                    url += `&location_filter=${encodeURIComponent(location)}`;
+                }
+                
+                console.log('Making LinkedIn API request:', url);
+
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'x-rapidapi-host': API_CONFIG.host,
+                        'x-rapidapi-key': API_CONFIG.apiKey
+                    }
+                });
+
+                console.log('Response status:', response.status);
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('API Error Response:', errorText);
+                    throw new Error(`HTTP error! status: ${response.status} - ${errorText}`);
+                }
+
+                const data = await response.json();
+                console.log('LinkedIn API Response data:', data);
+                console.log('Response structure:', {
+                    hasData: !!data,
+                    isArray: Array.isArray(data),
+                    arrayLength: Array.isArray(data) ? data.length : 'N/A',
+                    dataKeys: data && typeof data === 'object' ? Object.keys(data) : 'N/A',
+                    sampleItem: Array.isArray(data) && data.length > 0 ? data[0] : 'N/A'
+                });
+                
+                // Handle different possible response formats
+                let jobsData = null;
+                
+                if (Array.isArray(data)) {
+                    // If the response is directly an array of jobs
+                    console.log('API returned array of jobs directly');
+                    jobsData = {
+                        jobs: data,
+                        total: data.length
+                    };
+                } else if (data && data.jobs && Array.isArray(data.jobs)) {
+                    // If the response has a jobs property
+                    console.log('API returned jobs in data.jobs property');
+                    jobsData = {
+                        jobs: data.jobs,
+                        total: data.total || data.jobs.length
+                    };
+                } else if (data && data.results && Array.isArray(data.results)) {
+                    // If the response has a results property
+                    console.log('API returned jobs in data.results property');
+                    jobsData = {
+                        jobs: data.results,
+                        total: data.total || data.count || data.results.length
+                    };
+                } else {
+                    console.log(' Unexpected API response format');
+                    console.log('Full response data:', JSON.stringify(data, null, 2));
+                }
+                
+                if (jobsData && jobsData.jobs.length > 0) {
+                    console.log(`Successfully extracted ${jobsData.jobs.length} jobs from API response`);
+                    displayResults(jobsData);
+                } else {
+                    console.log('No jobs found in API response');
+                    showError('No jobs found in the API response. Please try again later.');
+                }
+                
+            } catch (error) {
+                console.error('Search error:', error);
+                
+                // More specific error messages
+                if (error.message.includes('Failed to fetch')) {
+                    showError('Network error. Please check your internet connection and try again.');
+                } else if (error.message.includes('HTTP error! status: 429')) {
+                    showError('API rate limit exceeded. Please wait a moment and try again.');
+                } else if (error.message.includes('HTTP error! status: 401')) {
+                    showError('API authentication failed. Please check your API key.');
+                } else if (error.message.includes('HTTP error! status: 403')) {
+                    showError('API access forbidden. Please check your subscription status.');
+                } else {
+                    showError(`Error: ${error.message}`);
+                }
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function displayResults(data) {
+            if (!data || !data.jobs || data.jobs.length === 0) {
+                showNoResults();
+                return;
+            }
+
+            totalResults = data.total || data.jobs.length;
+            resultsCount.textContent = `${totalResults} jobs found`;
+            
+            const jobsHTML = data.jobs.map(job => createJobCard(job)).join('');
+            resultsContainer.innerHTML = jobsHTML;
+            
+            updatePagination();
+            pagination.style.display = 'flex';
+        }
+
+        function createJobCard(job) {
+            // Extract location information
+            let location = 'Location not specified';
+            if (job.locations_derived && job.locations_derived.length > 0) {
+                location = job.locations_derived.join(', ');
+            } else if (job.location) {
+                location = job.location;
+            }
+            
+            // Extract company information
+            const company = job.organization || job.company || 'Company not specified';
+            
+            // Extract description from available fields
+            let description = 'No description available';
+            if (job.linkedin_org_description) {
+                description = job.linkedin_org_description.substring(0, 200) + (job.linkedin_org_description.length > 200 ? '...' : '');
+            } else if (job.description) {
+                description = job.description;
+            } else if (job.summary) {
+                description = job.summary;
+            }
+            
+            // Extract salary information
+            let salary = '';
+            if (job.salary_raw && job.salary_raw.value) {
+                const minValue = job.salary_raw.value.minValue;
+                const maxValue = job.salary_raw.value.maxValue;
+                const currency = job.salary_raw.currency || 'USD';
+                if (minValue && maxValue) {
+                    salary = `Salary: ${currency} ${minValue.toLocaleString()} - ${maxValue.toLocaleString()}`;
+                } else if (minValue) {
+                    salary = `Salary: ${currency} ${minValue.toLocaleString()}+`;
+                }
+            } else if (job.salary) {
+                salary = `Salary: ${job.salary}`;
+            }
+            
+            // Extract employment type
+            const employmentType = job.employment_type && job.employment_type.length > 0 ? job.employment_type.join(', ') : '';
+            
+            // Extract seniority level
+            const seniority = job.seniority || '';
+            
+            // Extract remote status
+            const isRemote = job.remote_derived ? 'Remote' : '';
+            
+            // Format posted date
+            const postedDate = job.date_posted ? formatDate(job.date_posted) : '';
+            
+            // Get apply URL
+            const applyUrl = job.url || job.external_apply_url || '#';
+            
+            // Get company logo
+            const companyLogo = job.organization_logo || '';
+            
+            // Get company size and industry
+            const companySize = job.linkedin_org_size || '';
+            const companyIndustry = job.linkedin_org_industry || '';
+            
+            return `
+                <div class="job-card">
+                    <div class="job-header">
+                        ${companyLogo ? `<img src="${companyLogo}" alt="${company} logo" class="company-logo" onerror="this.style.display='none'">` : ''}
+                        <div class="job-title-section">
+                            <div class="job-title">${job.title || 'Job Title Not Available'}</div>
+                            <div class="job-company">${company}</div>
+                            <div class="job-location"> ${location}</div>
+                        </div>
+                    </div>
+                    <div class="job-description">
+                        ${description}
+                    </div>
+                    <div class="job-meta">
+                        ${salary ? `<span class="salary">${salary}</span>` : ''}
+                        ${employmentType ? `<span class="employment-type"> ${employmentType}</span>` : ''}
+                        ${seniority ? `<span class="seniority">${seniority}</span>` : ''}
+                        ${isRemote ? `<span class="remote">${isRemote}</span>` : ''}
+                        ${companySize ? `<span class="company-size"> ${companySize}</span>` : ''}
+                        ${postedDate ? `<span class="posted-date"> ${postedDate}</span>` : ''}
+                    </div>
+                    <div class="job-actions">
+                        <a href="${applyUrl}" target="_blank" class="apply-btn">Apply on LinkedIn</a>
+                    </div>
+                </div>
+            `;
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'Date not available';
+            
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+            } catch {
+                return dateString;
+            }
+        }
+
+        function showNoResults() {
+            resultsContainer.innerHTML = `
+                <div class="no-results">
+                    <p>No jobs found for your search criteria. Try adjusting your search terms.</p>
+                </div>
+            `;
+            resultsCount.textContent = '0 jobs found';
+            pagination.style.display = 'none';
+        }
+
+        function showError(message) {
+            resultsContainer.innerHTML = `
+                <div class="error">
+                    <p>${message}</p>
+                </div>
+            `;
+            resultsCount.textContent = '';
+            pagination.style.display = 'none';
+        }
+
+        function setLoading(isLoading) {
+            if (isLoading) {
+                searchBtn.disabled = true;
+                searchBtn.textContent = 'Searching...';
+                resultsContainer.innerHTML = `
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Searching for jobs...</p>
+                    </div>
+                `;
+            } else {
+                searchBtn.disabled = false;
+                searchBtn.textContent = 'Search Jobs';
+            }
+        }
+
+        function updatePagination() {
+            const totalPages = Math.ceil(totalResults / resultsPerPage);
+            const currentPageNum = currentPage + 1;
+            
+            pageInfo.textContent = `Page ${currentPageNum} of ${totalPages}`;
+            prevBtn.disabled = currentPage === 0;
+            nextBtn.disabled = currentPage >= totalPages - 1;
+        }
+
+        async function nextPage() {
+            if (currentPage < Math.ceil(totalResults / resultsPerPage) - 1) {
+                currentPage++;
+                const jobTitle = document.getElementById('jobTitle').value.trim();
+                const location = document.getElementById('location').value.trim();
+                await searchJobs(jobTitle, location);
+            }
+        }
+
+        async function previousPage() {
+            if (currentPage > 0) {
+                currentPage--;
+                const jobTitle = document.getElementById('jobTitle').value.trim();
+                const location = document.getElementById('location').value.trim();
+                await searchJobs(jobTitle, location);
+            }
+        }
+
+
+
+
+
+        // Initialize with default search
+        window.addEventListener('load', () => {
+            // You can add any initialization logic here
+        });
+    </script>
+</body>
+</html>
